@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAXR MADAD KONSALT buxgalteriya maktabi - Test Simulyatori</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .option-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-blue-800 text-white shadow-md p-4 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold">FAXR MADAD KONSALT</h1>
+            <span class="text-sm md:text-base font-medium opacity-90">Buxgalteriya maktabi</span>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex items-center justify-center p-4">
+        
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="bg-white rounded-xl shadow-lg p-6 md:p-10 max-w-2xl w-full text-center fade-in">
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-4">Moliyaviy hisobot va tahlil bo'yicha test</h2>
+            <p class="text-gray-600 mb-6 text-left md:text-center">
+                Ushbu simulyator barcha mavzular (Moliyaviy natijalarni shakllantirish, Hisobot shakllari, DSIga hisobot taqdim etish, Moliyaviy tahlil) bo'yicha jami <strong>48 ta savolni</strong> o'z ichiga oladi.
+            </p>
+            <div class="bg-blue-50 text-blue-800 rounded-lg p-4 mb-8 text-sm text-left">
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>Savollar variantlari har gal aralash holda beriladi.</li>
+                    <li>O'ylash uchun vaqt chegaralanmagan.</li>
+                    <li>Test so'ngida natijangiz va to'g'ri/noto'g'ri javoblaringiz ro'yxati ko'rsatiladi.</li>
+                </ul>
+            </div>
+            <button onclick="startTest()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-colors text-lg w-full md:w-auto">
+                Testni boshlash
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="bg-white rounded-xl shadow-lg p-6 max-w-3xl w-full hidden">
+            <!-- Progress -->
+            <div class="mb-6">
+                <div class="flex justify-between text-sm font-semibold text-gray-600 mb-2">
+                    <span id="question-counter">Savol: 1 / 48</span>
+                    <span id="score-counter" class="hidden">To'g'ri: 0</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Question -->
+            <div class="mb-8 min-h-[100px]">
+                <h3 id="question-text" class="text-lg md:text-xl font-medium text-gray-800 leading-relaxed">
+                    Savol matni bu yerda chiqadi...
+                </h3>
+            </div>
+
+            <!-- Options -->
+            <div id="options-container" class="space-y-3">
+                <!-- Buttons will be injected here -->
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="bg-white rounded-xl shadow-lg p-6 max-w-4xl w-full hidden fade-in">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Test yakunlandi!</h2>
+                <div class="flex flex-col md:flex-row justify-center gap-4 mt-6">
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 min-w-[150px]">
+                        <p class="text-sm text-gray-500 font-semibold">To'plangan ball</p>
+                        <p id="final-score" class="text-3xl font-bold text-blue-700">0 / 48</p>
+                    </div>
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-4 min-w-[150px]">
+                        <p class="text-sm text-gray-500 font-semibold">O'zlashtirish</p>
+                        <p id="final-percent" class="text-3xl font-bold text-green-700">0%</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-200 pt-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Sizning javoblaringiz tahlili:</h3>
+                <div id="review-container" class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                    <!-- Review items will be injected here -->
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                <button onclick="location.reload()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-colors text-lg">
+                    Qaytadan urinib ko'rish
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-400 py-4 text-center text-sm">
+        <p>&copy; 2026 FAXR MADAD KONSALT. Buxgalteriya maktabi uchun maxsus ishlab chiqildi.</p>
+    </footer>
+
+    <script>
+        // Barcha 48 ta savol to'plami (Lotin alifbosida)
+        const questionsData = [
+            // --- Moliyaviy natijalarni shakllantirish (10) ---
+            {
+                q: "Korxona oʻz tovarlarini xaridorga yetkazib berish boʻyicha oʻzga korxona tomonidan koʻrsatilgan transport xizmatlarini buxgalteriya hisobida qanday oʻtkazma bilan aks ettiradi?",
+                options: [
+                    { text: "Dt 9410 «Sotish xarajatlari» Kt 6010 «Mol yetkazib beruvchilar va pudratchilarga toʻlanadigan schyotlar»", isCorrect: true },
+                    { text: "Dt 9420 «Ma’muriy xarajatlar» Kt 6010 «Mol yetkazib beruvchilar va pudratchilarga toʻlanadigan schyotlar»", isCorrect: false },
+                    { text: "Dt 9430 «Boshqa operatsion xarajatlar» Kt 6010 «Mol yetkazib beruvchilar va pudratchilarga toʻlanadigan schyotlar»", isCorrect: false }
+                ]
+            },
+            {
+                q: "Davr xarajatlari qanday oʻtkazma bilan hisobdan chiqariladi?",
+                options: [
+                    { text: "Dt 9910 «Yakuniy moliyaviy natija» Kt 9400 «Davr xarajatlari»", isCorrect: true },
+                    { text: "Dt 8710 «Hisobot davrining taqsimlanmagan foydasi (qoplanmagan zarari)» Kt 9400 «Davr xarajatlari»", isCorrect: false },
+                    { text: "Dt 9000 «Asosiy (operatsion) faoliyatning daromadlarini hisobga oluvchi schyotlar» Kt 9400 «Davr xarajatlari»", isCorrect: false }
+                ]
+            },
+            {
+                q: "Quyida koʻrsatilgan xarajatlardan qaysilari boshqa operatsion xarajatlarga kiradi?",
+                options: [
+                    { text: "Axborot, audit va konsalting xizmatlari haqini toʻlash boʻyicha xarajatlar", isCorrect: true },
+                    { text: "Sotish boʻlimi xodimlarining mehnat haqi, mahsulot yetkazib berish boʻyicha transport xarajatlari", isCorrect: false },
+                    { text: "Korxonani boshqarish boʻyicha xarajatlar, ma’muriyat xodimlari mehnatiga haq toʻlash, ma’muriyatga tegishli asosiy vositalarni ta’mirlash", isCorrect: false }
+                ]
+            },
+            {
+                q: "Ishlab chiqarish korxonasi har xil turdagi mahsulotlarni ishlab chiqaradi. Bu korxona qaysi xarajatlarni bilvosita ishlab chiqarish xarajatlariga kiritishi mumkin?",
+                options: [
+                    { text: "Ishlab chiqarish sexi boʻyicha elektr energiyasi sarfi", isCorrect: true },
+                    { text: "Ishlab chiqarishda ishalaydiganlarning mehnat haqidan ijtimoiy sugʻurtaga ajratmalar", isCorrect: false },
+                    { text: "Asosiy ishlab chiqarish materiallari", isCorrect: false }
+                ]
+            },
+            {
+                q: "Quyida koʻrsatilgan daromadlardan qaysilarini boshqa daromadlar sifatida tasniflab boʻlmaydi?",
+                options: [
+                    { text: "Vositachilik haqi", isCorrect: true },
+                    { text: "Asosiy vositalar chiqib ketishidan daromadlar", isCorrect: false },
+                    { text: "Xizmat koʻrsatuvchi xoʻjalikdan tushgan daromadlar", isCorrect: false }
+                ]
+            },
+            {
+                q: "QQS toʻlovchi korxona quyida koʻrsatilgan tushumlardan qaysilarini oʻzining daromadlari tarkibida hisobga oladi?",
+                options: [
+                    { text: "Boshqa korxonalarda ishtirok etishdan dividendlar", isCorrect: true },
+                    { text: "Realizatsiyadan tushum tarkibida buyurtmachidan kelib tushgan QQS", isCorrect: false },
+                    { text: "Xaridordan kelib tushgan oldindan toʻlov", isCorrect: false }
+                ]
+            },
+            {
+                q: "Korxonaning asosiy faoliyat turi – ulgurji savdo. Bino xonalarini ijaraga berishdan daromadlar mazkur korxona uchun qanday daromadlar boʻlib hisoblanadi?",
+                options: [
+                    { text: "Boshqa daromadlar", isCorrect: true },
+                    { text: "Moliyaviy faoliyatdan daromad", isCorrect: false },
+                    { text: "Faoliyat turlarining biridan daromad", isCorrect: false }
+                ]
+            },
+            {
+                q: "9720 «Favquloddagi zararlar» schyoti qanday oʻtkazma bilan yopiladi?",
+                options: [
+                    { text: "Dt 9910 «Yakuniy moliyaviy natija» Kt 9720 «Favquloddagi zararlar»", isCorrect: true },
+                    { text: "Dt 9710 «Favquloddagi foydalar» Kt 9720 «Favquloddagi zararlar»", isCorrect: false },
+                    { text: "Dt 8710 «Hisobot davrining taqsimlanmagan foydasi (qoplanmagan zarari)» Kt 9720 «Favquloddagi zararlar»", isCorrect: false }
+                ]
+            },
+            {
+                q: "Ishlab chiqarish korxonasi har xil turdagi mahsulotlarni ishlab chiqaradi. Bu korxona qaysi xarajatlarni bevosita ishlab chiqarish xarajatlariga kiritishi mumkin?",
+                options: [
+                    { text: "Asosiy ishlab chiqarishda ishlaydiganlarga ishbay asosida toʻlanadigan mehnat haqi", isCorrect: true },
+                    { text: "Ishlab chiqarish sexi binosining amortizatsiyasi", isCorrect: false },
+                    { text: "Ishlab chiqarish uskunasini ta’mirlash", isCorrect: false }
+                ]
+            },
+            {
+                q: "Kreditdan foydalanganlik uchun hisoblangan foizlar qanday oʻtkazma bilan hisobda aks ettiriladi?",
+                options: [
+                    { text: "Dt 9610 «Foizlar koʻrinishidagi xarajatlar» Kt 6920 «Hisoblangan foizlar»", isCorrect: true },
+                    { text: "Dt 9430 «Boshqa operatsion xarajatlar» Kt 6920 «Hisoblangan foizlar»", isCorrect: false },
+                    { text: "Dt 9110 «Sotilgan tayyor mahsulotlarning tannarxi» Kt 6920 «Hisoblangan foizlar»", isCorrect: false }
+                ]
+            },
+
+            // --- Moliyaviy hisobot shakllari 1 (13) ---
+            {
+                q: "Korxona narxi 15 700 soʻmdan 15ta kalkulyator sotib oldi, ulardan 10tasi xodimlarga ishlatish uchun berildi. Kalkulyatorlarning qiymati balansda qanday qilib hisobga olinadi?",
+                options: [
+                    { text: "78 500 soʻm balansda va 157 000 soʻm balansdan tashqarida", isCorrect: true },
+                    { text: "235 500 soʻm balansda", isCorrect: false },
+                    { text: "235 500 soʻm balansdan tashqarida", isCorrect: false }
+                ]
+            },
+            {
+                q: "Quyidagilardan qaysi biri balansda majburiyatlar tarkibiga kiradi?",
+                options: [
+                    { text: "Korxona tomonidan olingan moliyaviy qarz", isCorrect: true },
+                    { text: "Oʻzga korxonaga berilgan moliyaviy qarz", isCorrect: false },
+                    { text: "Maqsadli tushumlar", isCorrect: false }
+                ]
+            },
+            {
+                q: "Balansda asosiy vositaning qaysi qiymati hisobga olinmaydi?",
+                options: [
+                    { text: "Tugatish qiymati", isCorrect: true },
+                    { text: "Balans qiymati", isCorrect: false },
+                    { text: "Qoldiq qiymati", isCorrect: false }
+                ]
+            },
+            {
+                q: "Balansning 450-qatori – «Taqsimlanmagan foyda (qoplanmagan zarar)» boʻyicha ma’lumot quyidagicha (ming soʻmda): yil boshiga « + 1 949», yil oxiriga « – 3 254». Agar yil davomida foyda ishlatilmaganligini hisobga olsak, ushbu koʻrsatkichning oʻzgarishini qanday qilib tushuntirish mumkin?",
+                options: [
+                    { text: "hisobot yilida 5 203 ming soʻm zarar koʻrilgan", isCorrect: true },
+                    { text: "hisobot yilida 3 254 ming soʻm zarar koʻrilgan", isCorrect: false },
+                    { text: "hisobot yilida 1 305 ming soʻm zarar koʻrilgan", isCorrect: false }
+                ]
+            },
+            {
+                q: "2016 yil 1 yanvar holatiga korxonada quyidagilar hisobda turibdi (ming soʻmda): kompyuter uskunasi – 15 340, uning eskirishi – 10 200; asosiy vositalarni qayta baholash boʻyicha tuzatishlar – 358; ishab chiqilgan dasturiy ta’minot – 7 365, yego amortizatsiya– 2 560; ehtiyot qismlar – 354; ta’sischilarga qarzdorlik – 6 400; yetkazib beruvchilarga qarzdorlik – 2 360; buyurtmachilarning qarzlari – 10 800; byudjetga qarzdorlik – 2 850; mehnatga haq toʻlash boʻyicha qarzdorlik – 998; hisobraqamdagi pul mablagʻlari – 2 540; xodimlarga berilgan boʻnaklar – 560; soliqlar boʻyicha boʻnak toʻlovlar – 680; buyurtmachidan olingan boʻnak – 1 500; berilgan qarz – 3 000; ustav kapitali – 19 500; kapital qoʻyilmalar – 5 840; qoplanmagan zarar – 247. Balansining yakuni (valyutasi) nimaga teng?",
+                options: [
+                    { text: "33 719", isCorrect: true },
+                    { text: "28 484", isCorrect: false },
+                    { text: "25 237", isCorrect: false }
+                ]
+            },
+            {
+                q: "Korxona balansi aktivining moddalari quyidagicha (ming soʻmda): asosiy vositalar: boshlangʻich qiymati – 10 250, eskirish – 7 300; tayyor mahsulot – 25 630; hisobraqamdagi pul mablagʻlari – 15 240; yetkazib beruvchilarga berilgan boʻnaklar – 3 800; qimmatli qogʻozlar – 15 850; ta’sischilarning ustav kapitaliga ulushlar boʻyicha qarzi – 32 400; kapital qoʻyilmalar – 8 680. Korxonaning joriy va uzoq muddatli aktivlari nimaga teng?",
+                options: [
+                    { text: "77 070 va 27 480", isCorrect: true },
+                    { text: "51 440 va 53 110", isCorrect: false },
+                    { text: "19 040 va 85 510", isCorrect: false }
+                ]
+            },
+            {
+                q: "Quyida koʻrsatilganlardan qaysinisi kreditorlik qarzi EMAS?",
+                options: [
+                    { text: "Kelgusi xarajatlar rezervlari", isCorrect: true },
+                    { text: "Soliqlar boʻyicha muddati uzaytirilgan majburiyatlar", isCorrect: false },
+                    { text: "Byudjetga toʻlovlar boʻyicha qarzlar", isCorrect: false }
+                ]
+            },
+            {
+                q: "Korxonaning xususiy kapitali quyidagilardan tashkil topgan: ustav kapitali – 97 297 ming soʻm; sotib olingan xususiy aksiyalar – 6 012 ming soʻm; rezerv kapitali – 633 ming soʻm; qoplanmagan zarar – 16 208 ming soʻm. Balans passivining I boʻlimi, ya’ni «Oʻz mablagʻlari manbalari» yakuni nimaga teng?",
+                options: [
+                    { text: "75 710 ming soʻm", isCorrect: true },
+                    { text: "87 734 ming soʻm", isCorrect: false },
+                    { text: "120 150 ming soʻm", isCorrect: false }
+                ]
+            },
+            {
+                q: "Balansda uzoq muddatli aktivlarga quyidalardan qaysinisi kiradi?",
+                options: [
+                    { text: "Asosiy vosita koʻrinishidagi bino", isCorrect: true },
+                    { text: "Tovar koʻrinishidagi bino", isCorrect: false },
+                    { text: "Tayyor mahsulot koʻrinishidagi bino", isCorrect: false }
+                ]
+            },
+            {
+                q: "Balansdan tashqari schyotlarda hisobga olingan boyliklarning mavjudligi toʻgʻrisidagi ma’lumotnomada quyida sanab oʻtilganlarning qaysilari aks ettirilishi lozim? 1.tara (idish) va tarabop materiallar; 2.komissiyaga berilgan tovarlar; 3.koʻrgazmadagi tovarlar; 4.mas’ul saqlashga qabul qilingan tovar-moddiy boyliklar; 5.komissiyaga qabul qilingan tovarlar; 6.chetga qayta ishlashga berilgan materiallar; 7.qayta ishlashga qabul qilingan materiallar.",
+                options: [
+                    { text: "4, 5, 7", isCorrect: true },
+                    { text: "2, 3, 5", isCorrect: false },
+                    { text: "1, 2, 3, 6", isCorrect: false }
+                ]
+            },
+            {
+                q: "Moliyaviy hisobot topshirish davriyligi qanday boʻlishi mumkin?",
+                options: [
+                    { text: "Choraklik va yillik", isCorrect: true },
+                    { text: "Faqat yillik", isCorrect: false },
+                    { text: "Oylik, choraklik va yillik", isCorrect: false }
+                ]
+            },
+            {
+                q: "Tadbirkorlik sub’yekti boʻlmagan tashkilotlar moliyaviy hisobotni qay tarzda yuborishlari mumkin?",
+                options: [
+                    { text: "Oʻzlarining xohishlariga qarab – qogʻozda oʻzlari keltirib berishlari, buyurtma xat bilan pochta orqali yoki elektron hujjat tarzida internet tarmogʻi orqali", isCorrect: true },
+                    { text: "Yoki qogʻozda oʻzlari keltirib berishlari, yo boʻlmasa elektron hujjat tarzida internet tarmogʻi orqali", isCorrect: false },
+                    { text: "Faqat elektron hujjat tarzida internet tarmogʻi orqali", isCorrect: false }
+                ]
+            },
+            {
+                q: "Kichik korxona asosiy fondlarni majburiy qayta baholashni joriy 2017 yilda 1 yanvar holatiga amalga oshirgan. U qaysi davrning moliyaviy hisobotida aks etadi?",
+                options: [
+                    { text: "2017 yilda hisobot davrining boshiga", isCorrect: true },
+                    { text: "Kichik korxonalar 2017 yilda qayta baholash oʻtkazmaydilar", isCorrect: false },
+                    { text: "2016 yilda hisobot davrining oxiriga", isCorrect: false }
+                ]
+            },
+
+            // --- Moliyaviy hisobot shakllari 2 (7) ---
+            {
+                q: "Moliyaviy hisobotga tushuntirish xatini qaysi korxonalar taqdim etishi kerak?",
+                options: [
+                    { text: "Barcha korxonalar", isCorrect: true },
+                    { text: "Faqat yirik korxonalar", isCorrect: false },
+                    { text: "Faqat majburiy auditorlik tekshiruvidan oʻtishi lozim boʻlgan korxonalar", isCorrect: false }
+                ]
+            },
+            {
+                q: "Moliyaviy hisobotga tushuntirish xati qaysi shaklda taqdim etiladi?",
+                options: [
+                    { text: "Korxona tomonidan tuzilgan, erkin shaklda", isCorrect: true },
+                    { text: "Soliq hisoboti tarkibida koʻzda tutilgan shaklda", isCorrect: false },
+                    { text: "Moliya Vazirligi tasdiqlagan shaklda", isCorrect: false }
+                ]
+            },
+            {
+                q: "Moliyaviy hisobotga tushuntirish xati qachon majburiy ravishda taqdim etiladi?",
+                options: [
+                    { text: "Yillik moliyaviy hisobot bilan birga har yil", isCorrect: true },
+                    { text: "Korxonaning xohishiga qarab", isCorrect: false },
+                    { text: "Korxona taqdim etadigan moliyaviy hisobotning davriyligiga bogʻliq holda", isCorrect: false }
+                ]
+            },
+            {
+                q: "2016 yilning 2 yanvarida korxonada yongʻin boʻldi. Natijada ombor xonalari va ularda saqlanayotgan xom ashyoning hammasi yonib ketdi. Ushbu hodisa korxonaning 2015 yil uchun moliyaviy hisobotida qanday qilib aks ettirilishi lozim?",
+                options: [
+                    { text: "Bu hodisaning mohiyati 2015 yilning moliyaviy hisobotiga tushuntirish xatida ochib beriladi", isCorrect: true },
+                    { text: "Yonib ketgan xom ashyo va omborlarning qiymati 2016 yil 1 yanvar holatiga boʻlgan balansda aks ettirilmasligi lozim", isCorrect: false },
+                    { text: "Ushbu hodisa 2016 yilda roʻy berganligi sababli, u haqidagi ma’lumotlar 2016 yilning hisobotlarida aks ettiriladi", isCorrect: false }
+                ]
+            },
+            {
+                q: "Korxona kichik biznes sub’yekti hisoblanadi. U moliyaviy natijalar toʻgʻrisidagi hisobotni qanday muddatlarda topshirishi lozim?",
+                options: [
+                    { text: "Har yili bir marta", isCorrect: true },
+                    { text: "Har chorakda bir marta", isCorrect: false },
+                    { text: "Kichik biznes sub’yektlari moliyaviy natijalar toʻgʻrisidagi Hisobotni topshirishlari kerak emas", isCorrect: false }
+                ]
+            },
+            {
+                q: "Bank hisobraqami toʻgʻrisidagi shartnoma boʻyicha korxona hisobot choragida bank xizmatlari uchun 898 650 soʻm toʻlagan. Bu xarajat moliyaviy natijalar toʻgʻrisidagi hisobotning qaysi satrida aks ettiriladi?",
+                options: [
+                    { text: "Davr xarajatlari", isCorrect: true },
+                    { text: "Moliyaviy faoliyat boʻyicha xarajatlar", isCorrect: false },
+                    { text: "Foiz koʻrinishidagi xarajatlar", isCorrect: false }
+                ]
+            },
+            {
+                q: "Bank krediti boʻyicha hisoblangan foizlar moliyaviy natijalar toʻgʻrisidagi hisobotning qaysi sartida aks ettiriladi?",
+                options: [
+                    { text: "Moliyaviy faoliyat boʻyicha xarajatlar", isCorrect: true },
+                    { text: "Boshqa operatsion xarajatlar", isCorrect: false },
+                    { text: "Moliyaviy faoliyatning daromadlari", isCorrect: false }
+                ]
+            },
+
+            // --- DSIga hisobotlar (6) ---
+            {
+                q: "Quyida keltirilganlardan qaysi biri korxonalar tomonidan soliq hisobotining yuborilishiga nisbatan toʻgʻri?",
+                options: [
+                    { text: "Soliq hisobotlari korxona davlat roʻyxatidan oʻtgan joydagi DSIga yuboriladi, ob’yektlar boʻyicha hisobga qoʻyish belgilangan soliqlar bundan mustasno", isCorrect: true },
+                    { text: "Barcha soliq hisobotlari faqatgina korxona davlat roʻyxatidan oʻtgan joydagi DSIga yuboriladi", isCorrect: false },
+                    { text: "Barcha soliq hisobotlari faqatgina korxona haqiqatda joylashgan joydagi DSIga yuboriladi", isCorrect: false }
+                ]
+            },
+            {
+                q: "Soliq hisobotini kameral nazoratdan oʻtkazish paytida soliq organi hisobotdagi ma’lumotlar bir-biriga toʻgʻri kelmayotganligi aniqladi. Shu sabab tufayli korxonaga aniqlashtirilgan hisobot topshirish yoki aniqlangan nomuvofiqlikni asoslab berish haqida talabnoma yuborildi. Korxona soliq organining talabini qanday muddat ichida qondirishi lozim?",
+                options: [
+                    { text: "Talabnoma olingan kundan boshlab 10 kun", isCorrect: true },
+                    { text: "Joriy hisobot davri tugaganidan keyin 15 kun", isCorrect: false },
+                    { text: "Hisobot topshirish muddati tugaganidan keyin 30 kun", isCorrect: false }
+                ]
+            },
+            {
+                q: "Qanday hollarda soliq organlari elektron hisobotni dastlabki kameral nazoratsiz qabul qiladilar?",
+                options: [
+                    { text: "Agar hisobot elektron raqamli imzo bilan tasdiqlangan va toʻliq hajmda toʻldirilgan boʻlsa", isCorrect: true },
+                    { text: "Agar oxirgi soliq tekshiruvidan keyin bir yildan ortiq vaqt oʻtmagan boʻlsa", isCorrect: false },
+                    { text: "Agar hisobotda nolga teng koʻrsatkichlar mavjud boʻlmasa", isCorrect: false }
+                ]
+            },
+            {
+                q: "Tadbirkorlik sub’yektlari soliq hisobotlarini qay tarzda taqdim etishlari mumkin?",
+                options: [
+                    { text: "Faqat elektron shaklda", isCorrect: true },
+                    { text: "Oʻzining xohishiga qarab – qogʻozda yoki elektron shaklda", isCorrect: false },
+                    { text: "Kichik tadbirkorlik sub’yektlari – faqat elektron shaklda, qolganlar – oʻz xohishiga qarab", isCorrect: false }
+                ]
+            },
+            {
+                q: "Quyida koʻrsatilgan soliqlardan qaysi biri boʻyicha hisobot ob’yektlar boʻyicha hisobga qoʻyilgan joyga topshiriladi?",
+                options: [
+                    { text: "Suv resurslaridan foydalanganlik uchun soliq", isCorrect: true },
+                    { text: "Aksiz soligʻi", isCorrect: false },
+                    { text: "Obodonlashtirish va ijtimoiy infratuzilmani rivojlantirish soligʻi", isCorrect: false }
+                ]
+            },
+            {
+                q: "Soliq hisobotlarini topshirish davriyligi va muddati qaysi hujjatda belgilangan?",
+                options: [
+                    { text: "Soliq kodeksida", isCorrect: true },
+                    { text: "Moliya Vazirligining maxsus Nizomida", isCorrect: false },
+                    { text: "Moliya Vazirligi va DSQning qarorida", isCorrect: false }
+                ]
+            },
+
+            // --- Moliyaviy tahlil (12) Kirilldan lotinchaga o'girilgan ---
+            {
+                q: "Kompaniyaning aktivlar summasi 280 000 ming so'm, shundan: 160 000 ming so'm - uzoq muddatli aktivlar; 40 000 ming so'm - TMB; 60 000 ming so'm - debitor qarzdorlik; 20 000 ming so'm - pul mablag'lari. Kompaniyaning majburiyatlari summasi 140 000 ming so'mni tashkil etadi, shundan joriy majburiyatlari 75 foiz. Joriy likvidlilik koeffitsienti nimaga teng?",
+                options: [
+                    { text: "1,14", isCorrect: true },
+                    { text: "1,52", isCorrect: false },
+                    { text: "2", isCorrect: false }
+                ]
+            },
+            {
+                q: "Korxonaning uzoq muddatli majburiyatlari summasi 300 ming so'm bo'lib, majburiyatlar umumiy summasining 60 foizini tashkil etadi. Korxonaning xususiy kapitali 400 ming so'mga teng, shu jumladan taqsimlanmagan foyda - 50 ming so'm. Ushbu davr uchun sotishdan tushgan sof tushum 1200 ming so'mni, sof foyda esa 150 ming so'mni tashkil etdi. Aktivlar rentabelligi nimaga teng?",
+                options: [
+                    { text: "16,67 foiz", isCorrect: true },
+                    { text: "12,5 foiz", isCorrect: false },
+                    { text: "18,07 foiz", isCorrect: false }
+                ]
+            },
+            {
+                q: "Qaysi moliyaviy hisobotni tahlil qilish vositasi hisobot ko'rsatkichlarining davrdan davrga o'sish va pasayish dinamikasini o'rganish uchun mo'ljallangan?",
+                options: [
+                    { text: "Gorizontal tahlil", isCorrect: true },
+                    { text: "Moliyaviy tahlil koeffitsientlari", isCorrect: false },
+                    { text: "Vertikal tahlil", isCorrect: false }
+                ]
+            },
+            {
+                q: "Yil davomida sotishdan tushgan sof tushum 3 000 000 ming so'mni, sotish tannarxi esa 2 400 000 ming so'mni tashkil etdi. O'rtacha debitorlik qarzdorligi 150 000 ming so'mni, tovar-moddiy zaxiralarning o'rtacha qiymati esa 90 000 ming so'mni tashkil etadi. Debitorlik qarzdorligining aylanmasi koeffitsienti nimaga teng?",
+                options: [
+                    { text: "20", isCorrect: true },
+                    { text: "26,67", isCorrect: false },
+                    { text: "33,33", isCorrect: false }
+                ]
+            },
+            {
+                q: "Yil davomida sotishdan tushgan sof tushum 5 400 000 ming so'mni, sotish tannarxi esa 3 800 000 ming so'mni tashkil etdi. Debitorlik qarzdorligi 450 000 ming so'mni, yil davomida tovar-moddiy zaxiralarning o'rtacha qiymati esa 300 000 ming so'mni tashkil etadi. Tovar moddiy zaxiralarining aylanmasi koeffitsienti nimaga teng?",
+                options: [
+                    { text: "12,67", isCorrect: true },
+                    { text: "8,44", isCorrect: false },
+                    { text: "12", isCorrect: false }
+                ]
+            },
+            {
+                q: "Korxonaning aktivlari summasi 350 000 ming so'm, majburiyatlari summasi esa 250 000 ming so'm bo'lib, shundan 80 foizi joriy majburiyatlar hisoblanadi. Ushbu davr uchun sotishdan tushgan sof tushum 220 000 ming so'mni, sof foyda esa 30 000 ming so'mni tashkil etdi. Moliyaviy leveredj nimaga teng?",
+                options: [
+                    { text: "2,5 : 1", isCorrect: true },
+                    { text: "7,3 : 1", isCorrect: false },
+                    { text: "1,4:1", isCorrect: false }
+                ]
+            },
+            {
+                q: "Kompaniya aktivlari summasi - 385 000 ming so'm, shundan: 254 000 ming so'm - uzoq muddatli aktivlar; 38 000 ming so'm - TMB; 48 000 ming so'm - debitor qarzdorlik; 45 000 ming so'm - pul mablag'lari. Kompaniyaning majburiyatlari miqdori 250 000 ming so'mni, shundan joriy majburiyatlar 45 foizni tashkil etadi. Mutlaq likvidlilik koeffitsienti nimaga teng?",
+                options: [
+                    { text: "0,4", isCorrect: true },
+                    { text: "0,18", isCorrect: false },
+                    { text: "0,83", isCorrect: false }
+                ]
+            },
+            {
+                q: "Mutlaq likvidlilik koeffitsienti 0,11 ga teng. Ushbu koeffitsientga nisbatan quyidagi fikrlardan qaysi biri to'g'ri bo'ladi?",
+                options: [
+                    { text: "Majburiyatlarning bir pul birligi uchun 0,11 pul mablag'lari birligi to'g'ri keladi", isCorrect: true },
+                    { text: "Koeffitsient barcha joriy aktivlarning joriy majburiyatlarga nisbatini bildiradi", isCorrect: false },
+                    { text: "Pul mablag'larining bir birligi uchun 0,11 majburiyatlar pul birligi to'g'ri keladi", isCorrect: false }
+                ]
+            },
+            {
+                q: "Korxonaning aktivlari summasi 400 000 ming so'm, majburiyatlari summasi esa 250 000 ming so'm bo'lib, shundan 80 foizi joriy majburiyatlar hisoblanadi. Ushbu davr uchun savdodan tushgan sof tushum 220 000 ming so'mni, sof foyda esa 30 000 ming so'mni tashkil etdi. Xususiy kapitalning rentabelligi nimaga teng?",
+                options: [
+                    { text: "20 foiz", isCorrect: true },
+                    { text: "15 foiz", isCorrect: false },
+                    { text: "13,6 foiz", isCorrect: false }
+                ]
+            },
+            {
+                q: "Yil davomida sotishdan sof tushum 400 000 ming so'mni, sotish tannarxi esa 250 000 ming so'mni tashkil etdi. Debitorlik qarzdorligi 20 000 ming so'mni, yil davomida tovar-moddiy boyliklarning o'rtacha qiymati esa 40 000 ming so'mni tashkil etadi. TMB larning aylanmasi davri nimaga teng?",
+                options: [
+                    { text: "59 kunga", isCorrect: true },
+                    { text: "18 kunga", isCorrect: false },
+                    { text: "29 kunga", isCorrect: false }
+                ]
+            },
+            {
+                q: "Korxonaning aktivlari summasi - 624 000 ming so'm, shundan: 300 000 ming so'm - uzoq muddatli aktivlar; 150 000 ming so'm - TMZ; 99 000 ming so'm - debitorlik qarzdorligi; 75 000 ming so'm - pul mablag'lari. Uzoq muddatli majburiyatlar summasi - 250 000 ming so'm. Jami majburiyatlardagi joriy majburiyatlarning ulushi - 37,5 foiz. Moliyaviy barqarorlik koeffitsienti nimaga teng?",
+                options: [
+                    { text: "0,36", isCorrect: true },
+                    { text: "0,5", isCorrect: false },
+                    { text: "1,86", isCorrect: false }
+                ]
+            },
+            {
+                q: "Korxonaning aktivlari summasi - 500 000 ming so'm, shundan: 340 000 ming so'm - uzoq muddatli aktivlar; 90 000 ming so'm - TMZ; 45 000 ming so'm - debitorlik qarzdorligi; 25 000 ming so'm - pul mablag'lari. Uzoq muddatli majburiyatlar summasi - 100 000 ming so'm. Jami majburiyatlardagi joriy majburiyatlarning ulushi - 60 foiz. Moliyaviy barqarorlik koeffitsienti nimaga teng?",
+                options: [
+                    { text: "0,5", isCorrect: true },
+                    { text: "0,32", isCorrect: false },
+                    { text: "0,29", isCorrect: false }
+                ]
+            }
+        ];
+
+        let testQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+
+        // Elementlarni tanlash
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        
+        // Fisher-Yates orqali arrayni aralashtirish funksiyasi
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId);
+                curId -= 1;
+                let tmp = array[curId];
+                array[curId] = array[randId];
+                array[randId] = tmp;
+            }
+            return array;
+        }
+
+        function startTest() {
+            // Savollarni tartibini o'zgartirmasdan, faqat variantlarni aralashtirish
+            // Agar savollar o'rni ham aralashishi kerak bo'lsa `shuffleArray`ni `questionsData` uchun ishlating.
+            // Bu yerda variantlarni aralashtiramiz.
+            testQuestions = questionsData.map(q => {
+                return {
+                    question: q.q,
+                    options: shuffleArray([...q.options]) 
+                }
+            });
+
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+
+            welcomeScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.add('fade-in');
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            // Holatni yangilash
+            questionCounter.textContent = `Savol: ${currentQuestionIndex + 1} / ${testQuestions.length}`;
+            progressBar.style.width = `${((currentQuestionIndex) / testQuestions.length) * 100}%`;
+            
+            // Savol va variantlarni ko'rsatish
+            const q = testQuestions[currentQuestionIndex];
+            questionText.textContent = q.question;
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-lg border border-gray-300 bg-gray-50 hover:bg-blue-50 focus:outline-none transition-colors duration-200 text-gray-700';
+                btn.innerHTML = `<span class="font-bold mr-2">${String.fromCharCode(65 + index)})</span> ${opt.text}`;
+                
+                btn.onclick = () => selectOption(opt);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedOpt) {
+            // To'g'ri yoki noto'g'riligini saqlash
+            const isCorrect = selectedOpt.isCorrect;
+            if (isCorrect) score++;
+
+            // Natijani yozib olish
+            const q = testQuestions[currentQuestionIndex];
+            const correctOpt = q.options.find(o => o.isCorrect);
+
+            userAnswers.push({
+                question: q.question,
+                userAnswer: selectedOpt.text,
+                correctAnswer: correctOpt.text,
+                isCorrect: isCorrect
+            });
+
+            // Keyingi savol yoki yakun
+            currentQuestionIndex++;
+            if (currentQuestionIndex < testQuestions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const percent = Math.round((score / testQuestions.length) * 100);
+            document.getElementById('final-score').textContent = `${score} / ${testQuestions.length}`;
+            document.getElementById('final-percent').textContent = `${percent}%`;
+
+            const percentEl = document.getElementById('final-percent');
+            if (percent >= 80) percentEl.className = 'text-3xl font-bold text-green-600';
+            else if (percent >= 50) percentEl.className = 'text-3xl font-bold text-yellow-500';
+            else percentEl.className = 'text-3xl font-bold text-red-600';
+
+            const reviewContainer = document.getElementById('review-container');
+            reviewContainer.innerHTML = '';
+
+            userAnswers.forEach((ans, index) => {
+                const item = document.createElement('div');
+                item.className = `p-4 rounded-lg border ${ans.isCorrect ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'} text-sm`;
+                
+                let content = `
+                    <p class="font-bold text-gray-800 mb-2">${index + 1}. ${ans.question}</p>
+                    <p class="mb-1"><span class="font-semibold text-gray-600">Sizning javobingiz:</span> <span class="${ans.isCorrect ? 'text-green-700 font-medium' : 'text-red-700 line-through'}">${ans.userAnswer}</span></p>
+                `;
+
+                if (!ans.isCorrect) {
+                    content += `<p><span class="font-semibold text-gray-600">To'g'ri javob:</span> <span class="text-green-700 font-medium">${ans.correctAnswer}</span></p>`;
+                }
+
+                item.innerHTML = content;
+                reviewContainer.appendChild(item);
+            });
+        }
+    </script>
+</body>
+</html>
